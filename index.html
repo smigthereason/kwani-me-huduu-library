@@ -1,0 +1,2497 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+    @import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap");
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    :root {
+        --nav: #0f1623;
+        --nav-text: #8896a6;
+        --nav-active: #e8a438;
+        --bg: #f7f5f0;
+        --card: #ffffff;
+        --border: #e2ddd6;
+        --text: #1a1a2e;
+        --muted: #6b7280;
+        --amber: #e8a438;
+        --amber-light: #fef3dc;
+        --red: #e24b4a;
+        --red-light: #fcebeb;
+        --green: #3b6d11;
+        --green-light: #eaf3de;
+        --blue: #185fa5;
+        --blue-light: #e6f1fb;
+    }
+    body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        min-height: 100vh;
+    }
+    .app {
+        display: flex;
+        min-height: 100vh;
+    }
+    /* SIDEBAR */
+    .sidebar {
+        width: 220px;
+        background: var(--nav);
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+    }
+    .brand {
+        padding: 24px 20px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .brand-name {
+        font-family: "DM Serif Display", serif;
+        font-size: 20px;
+        color: #f0ede6;
+        letter-spacing: 0.01em;
+    }
+    .brand-sub {
+        font-size: 11px;
+        color: var(--nav-text);
+        margin-top: 2px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    .nav {
+        padding: 16px 0;
+        flex: 1;
+    }
+    .nav-section {
+        padding: 8px 20px 4px;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #4a5568;
+        font-weight: 600;
+    }
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 20px;
+        cursor: pointer;
+        color: var(--nav-text);
+        font-size: 13px;
+        transition: background 0.15s;
+        border-left: 2px solid transparent;
+    }
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #c8d3de;
+    }
+    .nav-item.active {
+        background: rgba(232, 164, 56, 0.1);
+        color: var(--nav-active);
+        border-left: 2px solid var(--nav-active);
+    }
+    .nav-item i {
+        font-size: 16px;
+        width: 18px;
+    }
+    .sidebar-footer {
+        padding: 16px 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .sidebar-footer p {
+        font-size: 11px;
+        color: #4a5568;
+    }
+    /* MAIN */
+    .main {
+        flex: 1;
+        overflow-y: auto;
+        min-width: 0;
+    }
+    .page {
+        display: none;
+        padding: 28px 32px;
+    }
+    .page.active {
+        display: block;
+    }
+    .page-header {
+        margin-bottom: 24px;
+    }
+    .page-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 26px;
+        color: var(--text);
+        line-height: 1.2;
+    }
+    .page-sub {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+    /* TOPBAR */
+    .topbar {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .topbar-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 15px;
+        color: var(--text);
+    }
+    .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    /* CARDS */
+    .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+    }
+    .card-sm {
+        padding: 16px;
+    }
+    .card-top {
+        border-top: 2px solid var(--amber);
+    }
+    /* STATS */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+    .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px 20px;
+        border-top: 2px solid var(--amber);
+    }
+    .stat-label {
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        font-weight: 600;
+    }
+    .stat-value {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--text);
+        margin-top: 6px;
+        line-height: 1;
+    }
+    .stat-change {
+        font-size: 12px;
+        color: var(--green);
+        margin-top: 5px;
+    }
+    /* TABLE */
+    .table-wrap {
+        overflow-x: auto;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    thead th {
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+    }
+    tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.1s;
+    }
+    tbody tr:hover {
+        background: #fafaf8;
+    }
+    tbody td {
+        padding: 12px 14px;
+        color: var(--text);
+    }
+    tbody tr:last-child {
+        border-bottom: none;
+    }
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+    }
+    .badge-green {
+        background: var(--green-light);
+        color: var(--green);
+    }
+    .badge-red {
+        background: var(--red-light);
+        color: var(--red);
+    }
+    .badge-amber {
+        background: var(--amber-light);
+        color: #92600a;
+    }
+    .badge-blue {
+        background: var(--blue-light);
+        color: var(--blue);
+    }
+    /* BUTTONS */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s;
+        border: none;
+        font-family: "Inter", sans-serif;
+    }
+    .btn-primary {
+        background: var(--amber);
+        color: #1a1205;
+    }
+    .btn-primary:hover {
+        background: #d4942e;
+    }
+    .btn-outline {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+    .btn-outline:hover {
+        background: var(--bg);
+    }
+    .btn-ghost {
+        background: transparent;
+        color: var(--muted);
+        padding: 6px 10px;
+    }
+    .btn-ghost:hover {
+        color: var(--text);
+        background: var(--bg);
+    }
+    .btn-danger {
+        background: var(--red-light);
+        color: var(--red);
+        border: 1px solid #fecaca;
+    }
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+    /* FORMS */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .form-group.full {
+        grid-column: 1/-1;
+    }
+    label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    input,
+    select,
+    textarea {
+        font-family: "Inter", sans-serif;
+        font-size: 13px;
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: var(--card);
+        color: var(--text);
+        outline: none;
+        transition: border 0.15s;
+    }
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: var(--amber);
+    }
+    .search-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+    .search-wrap i {
+        position: absolute;
+        left: 10px;
+        color: var(--muted);
+        font-size: 16px;
+        pointer-events: none;
+    }
+    .search-input {
+        padding-left: 34px;
+        width: 240px;
+    }
+    /* MODAL */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 22, 35, 0.6);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-overlay.open {
+        display: flex;
+    }
+    .modal {
+        background: var(--card);
+        border-radius: 12px;
+        width: 500px;
+        max-width: 95vw;
+        max-height: 90vh;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+    }
+    .modal-header {
+        padding: 20px 24px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .modal-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 18px;
+    }
+    .modal-body {
+        padding: 24px;
+    }
+    .modal-footer {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    /* SEARCH */
+    .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    /* AVATAR */
+    .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--blue-light);
+        color: var(--blue);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+    /* TABS */
+    .tabs {
+        display: flex;
+        gap: 0;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 20px;
+    }
+    .tab {
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        color: var(--muted);
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        transition: all 0.15s;
+    }
+    .tab.active {
+        color: var(--amber);
+        border-bottom-color: var(--amber);
+    }
+    .tab:hover:not(.active) {
+        color: var(--text);
+    }
+    /* DASHBOARD CHART */
+    .mini-bar {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 60px;
+        margin-top: 8px;
+    }
+    .bar-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        flex: 1;
+    }
+    .bar {
+        background: var(--amber);
+        border-radius: 3px 3px 0 0;
+        width: 100%;
+        transition: height 0.3s;
+    }
+    .bar-label {
+        font-size: 10px;
+        color: var(--muted);
+    }
+    /* RECENT ACTIVITY */
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    .activity-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    /* OVERDUE */
+    .overdue-row {
+        background: #fff8f8 !important;
+    }
+    /* TOAST */
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: #1a1a2e;
+        color: #f0ede6;
+        padding: 12px 20px;
+        border-radius: 9px;
+        font-size: 13px;
+        z-index: 200;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        border-left: 3px solid var(--amber);
+    }
+    .toast.show {
+        display: flex;
+    }
+    /* EMPTY STATE */
+    .empty {
+        text-align: center;
+        padding: 48px 20px;
+        color: var(--muted);
+    }
+    .empty i {
+        font-size: 40px;
+        opacity: 0.3;
+        margin-bottom: 12px;
+        display: block;
+    }
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        .page {
+            padding: 16px;
+        }
+        
+        /* Mobile: Sidebar becomes a slide-in drawer */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 240px;
+            z-index: 200;
+            transform: translateX(-100%);
+            transition: transform 0.25s ease;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+        .sidebar.open {
+            transform: translateX(0);
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 150;
+        }
+        .sidebar-backdrop.show {
+            display: block;
+        }
+        
+        /* Show text again in drawer mode */
+        .sidebar.open .nav-item span,
+        .sidebar.open .brand-sub,
+        .sidebar.open .nav-section,
+        .sidebar.open .sidebar-footer p {
+            display: inline;
+        }
+        .sidebar.open .brand-name {
+            font-size: 18px;
+        }
+        
+        #mobile-menu-btn {
+            display: inline-flex !important;
+        }
+        .hide-mobile {
+            display: none;
+        }
+        @media (min-width: 641px) {
+            .hide-mobile { display: inline; }
+        }
+    }
+</style>
+
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-name">Kwani Me Huduu</div>
+            <div class="brand-sub">Library System</div>
+        </div>
+        <nav class="nav">
+            <div class="nav-section">Main</div>
+            <div class="nav-item active" data-page="dashboard">
+                <i class="ti ti-layout-dashboard" aria-hidden="true"></i
+                ><span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-page="books">
+                <i class="ti ti-books" aria-hidden="true"></i><span>Books</span>
+            </div>
+            <div class="nav-item" data-page="members">
+                <i class="ti ti-users" aria-hidden="true"></i
+                ><span>Members</span>
+            </div>
+            <div class="nav-section">Transactions</div>
+            <div class="nav-item" data-page="borrow">
+                <i class="ti ti-book-upload" aria-hidden="true"></i
+                ><span>Borrow</span>
+            </div>
+            <div class="nav-item" data-page="return">
+                <i class="ti ti-book-download" aria-hidden="true"></i
+                ><span>Return</span>
+            </div>
+            <div class="nav-item" data-page="history">
+                <i class="ti ti-clock-history" aria-hidden="true"></i
+                ><span>History</span>
+            </div>
+            <div class="nav-section">Reports</div>
+            <div class="nav-item" data-page="overdue">
+                <i class="ti ti-alert-circle" aria-hidden="true"></i
+                ><span>Overdue</span>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <p>v1.0 · Bibliotheca</p>
+        </div>
+    </aside>
+
+    <!-- Mobile sidebar backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar()"></div>
+
+    <div style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+        <div class="topbar">
+            <div style="display: flex; align-items: center; gap: 10px">
+                <!-- Mobile hamburger -->
+                <button id="mobile-menu-btn"
+                        class="btn btn-ghost btn-sm"
+                        style="display: none; padding: 6px 8px; font-size: 20px; margin-right: 4px;"
+                        onclick="toggleMobileSidebar()"
+                        aria-label="Menu">
+                    <i class="ti ti-menu-2" aria-hidden="true"></i>
+                </button>
+                
+                <i class="ti ti-book-2" style="color: var(--amber); font-size: 18px" aria-hidden="true"></i>
+                <span class="topbar-title" id="topbar-title">Dashboard</span>
+            </div>
+            <div class="topbar-actions">
+                <span id="topbar-date" style="font-size: 12px; color: var(--muted)"></span>
+                <button onclick="showExportImportModal()" class="btn btn-outline btn-sm" style="padding: 6px 10px; font-size: 12px;">
+                    <i class="ti ti-download" aria-hidden="true"></i> <span class="hide-mobile">Backup</span>
+                </button>
+                <button onclick="logout()" class="btn btn-ghost btn-sm" id="logout-btn" style="display:none; padding:6px 10px;">
+                    <i class="ti ti-logout" aria-hidden="true"></i> <span class="hide-mobile">Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="page active" id="page-dashboard">
+            <div class="page-header">
+                <div class="page-title">Good morning, Librarian</div>
+                <div class="page-sub">
+                    Here's what's happening in your library today.
+                </div>
+            </div>
+            <div class="stats-grid" id="dash-stats"></div>
+            <div
+                style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px"
+            >
+                <div class="card card-top">
+                    <div
+                        style="
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            margin-bottom: 16px;
+                        "
+                    >
+                        <div style="font-weight: 600; font-size: 14px">
+                            Borrowings this week
+                        </div>
+                        <span
+                            style="font-size: 12px; color: var(--muted)"
+                            id="dash-week-range"
+                        ></span>
+                    </div>
+                    <div class="mini-bar" id="weekly-chart"></div>
+                </div>
+                <div class="card card-top">
+                    <div
+                        style="
+                            font-weight: 600;
+                            font-size: 14px;
+                            margin-bottom: 14px;
+                        "
+                    >
+                        Recent activity
+                    </div>
+                    <div id="recent-activity"></div>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 16px">
+                <div
+                    style="
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        margin-bottom: 14px;
+                    "
+                >
+                    <div style="font-weight: 600; font-size: 14px">
+                        Currently borrowed
+                    </div>
+                    <span
+                        id="borrowed-count"
+                        style="font-size: 12px; color: var(--muted)"
+                    ></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Member</th>
+                                <th>Borrowed</th>
+                                <th>Due</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-borrowed"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOOKS -->
+        <div class="page" id="page-books">
+            <div
+                class="page-header"
+                style="
+                    display: flex;
+                    align-items: flex-start;
+                    justify-content: space-between;
+                "
+            >
+                <div>
+                    <div class="page-title">Book Catalogue</div>
+                    <div class="page-sub">Manage your library's collection</div>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('add-book')">
+                    <i class="ti ti-plus" aria-hidden="true"></i>Add Book
+                </button>
+            </div>
+            <div class="search-bar">
+                <div class="search-wrap">
+                    <i class="ti ti-search" aria-hidden="true"></i>
+                    <input
+                        class="search-input"
+                        type="text"
+                        placeholder="Search title, author, ISBN…"
+                        id="book-search"
+                        oninput="renderBooks()"
+                    />
+                </div>
+                <select
+                    id="book-filter"
+                    onchange="renderBooks()"
+                    style="font-size: 13px; padding: 8px 12px"
+                >
+                    <option value="">All categories</option>
+                    <option>Fiction</option>
+                    <option>Non-Fiction</option>
+                    <option>Science</option>
+                    <option>History</option>
+                    <option>Technology</option>
+                    <option>Biography</option>
+                </select>
+            </div>
+            <div class="card" style="padding: 0; overflow: hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>ISBN</th>
+                                <th>Category</th>
+                                <th>Qty</th>
+                                <th>Available</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="books-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEMBERS -->
+        <div class="page" id="page-members">
+            <div
+                class="page-header"
+                style="
+                    display: flex;
+                    align-items: flex-start;
+                    justify-content: space-between;
+                "
+            >
+                <div>
+                    <div class="page-title">Members</div>
+                    <div class="page-sub">Registered library members</div>
+                </div>
+                <button
+                    class="btn btn-primary"
+                    onclick="openModal('add-member')"
+                >
+                    <i class="ti ti-plus" aria-hidden="true"></i>Add Member
+                </button>
+            </div>
+            <div class="search-bar">
+                <div class="search-wrap">
+                    <i class="ti ti-search" aria-hidden="true"></i>
+                    <input
+                        class="search-input"
+                        type="text"
+                        placeholder="Search name or email…"
+                        id="member-search"
+                        oninput="renderMembers()"
+                    />
+                </div>
+            </div>
+            <div class="card" style="padding: 0; overflow: hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Joined</th>
+                                <th>Active borrows</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="members-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- BORROW -->
+        <div class="page" id="page-borrow">
+            <div class="page-header">
+                <div class="page-title">Borrow a Book</div>
+                <div class="page-sub">Issue a book to a library member</div>
+            </div>
+            <div
+                style="
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 20px;
+                    max-width: 800px;
+                "
+            >
+                <div class="card card-top">
+                    <div
+                        style="
+                            font-weight: 600;
+                            margin-bottom: 16px;
+                            font-size: 14px;
+                        "
+                    >
+                        Issue Details
+                    </div>
+                    <div
+                        style="display: flex; flex-direction: column; gap: 14px"
+                    >
+                        <div class="form-group">
+                            <label>Select Member</label>
+                            <select id="borrow-member">
+                                <option value="">Choose member…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Book</label>
+                            <select id="borrow-book">
+                                <option value="">Choose book…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Due Date</label>
+                            <input type="date" id="borrow-due" />
+                        </div>
+                        <button
+                            class="btn btn-primary"
+                            onclick="issueBorrow()"
+                            style="width: 100%; justify-content: center"
+                        >
+                            <i class="ti ti-book-upload" aria-hidden="true"></i
+                            >Issue Book
+                        </button>
+                    </div>
+                </div>
+                <div class="card" id="borrow-preview">
+                    <div
+                        style="
+                            font-weight: 600;
+                            margin-bottom: 12px;
+                            font-size: 14px;
+                        "
+                    >
+                        Preview
+                    </div>
+                    <div
+                        style="
+                            color: var(--muted);
+                            font-size: 13px;
+                            line-height: 1.7;
+                        "
+                        id="borrow-preview-content"
+                    >
+                        Select a member and book to see issue details.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RETURN -->
+        <div class="page" id="page-return">
+            <div class="page-header">
+                <div class="page-title">Return a Book</div>
+                <div class="page-sub">Process a book return</div>
+            </div>
+            <div style="max-width: 700px">
+                <div class="card card-top" style="margin-bottom: 16px">
+                    <div
+                        style="display: flex; gap: 10px; align-items: flex-end"
+                    >
+                        <div class="form-group" style="flex: 1">
+                            <label>Search active borrowings</label>
+                            <div class="search-wrap" style="width: 100%">
+                                <i class="ti ti-search" aria-hidden="true"></i>
+                                <input
+                                    class="search-input"
+                                    type="text"
+                                    placeholder="Member name or book title…"
+                                    id="return-search"
+                                    oninput="renderReturnList()"
+                                    style="width: 100%"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="padding: 0; overflow: hidden">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Member</th>
+                                <th>Borrowed</th>
+                                <th>Due</th>
+                                <th>Fine</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="return-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div class="page" id="page-history">
+            <div class="page-header">
+                <div class="page-title">Borrowing History</div>
+                <div class="page-sub">All past and current transactions</div>
+            </div>
+            <div class="search-bar">
+                <div class="search-wrap">
+                    <i class="ti ti-search" aria-hidden="true"></i>
+                    <input
+                        class="search-input"
+                        type="text"
+                        placeholder="Search…"
+                        id="history-search"
+                        oninput="renderHistory()"
+                    />
+                </div>
+                <select
+                    id="history-filter"
+                    onchange="renderHistory()"
+                    style="font-size: 13px; padding: 8px 12px"
+                >
+                    <option value="">All statuses</option>
+                    <option value="BORROWED">Borrowed</option>
+                    <option value="RETURNED">Returned</option>
+                    <option value="OVERDUE">Overdue</option>
+                </select>
+            </div>
+            <div class="card" style="padding: 0; overflow: hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Member</th>
+                                <th>Borrowed</th>
+                                <th>Due</th>
+                                <th>Returned</th>
+                                <th>Fine</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- OVERDUE -->
+        <div class="page" id="page-overdue">
+            <div class="page-header">
+                <div class="page-title">Overdue Books</div>
+                <div class="page-sub">
+                    Books past their due date — fines accrue at KES 20/day
+                </div>
+            </div>
+            <div
+                id="overdue-summary"
+                style="
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 14px;
+                    margin-bottom: 20px;
+                "
+            ></div>
+            <div class="card" style="padding: 0; overflow: hidden">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Member</th>
+                                <th>Due Date</th>
+                                <th>Days Overdue</th>
+                                <th>Fine (KES)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overdue-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-add-book">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">Add New Book</div>
+            <button
+                class="btn btn-ghost btn-sm"
+                onclick="closeModal('add-book')"
+            >
+                <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Title</label
+                    ><input type="text" id="b-title" placeholder="Book title" />
+                </div>
+                <div class="form-group">
+                    <label>Author</label
+                    ><input
+                        type="text"
+                        id="b-author"
+                        placeholder="Author name"
+                    />
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label
+                    ><input type="text" id="b-isbn" placeholder="978-…" />
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="b-cat">
+                        <option>Fiction</option>
+                        <option>Non-Fiction</option>
+                        <option>Science</option>
+                        <option>History</option>
+                        <option>Technology</option>
+                        <option>Biography</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label
+                    ><input type="number" id="b-qty" value="1" min="1" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('add-book')">
+                Cancel
+            </button>
+            <button class="btn btn-primary" onclick="saveBook()">
+                <i class="ti ti-check" aria-hidden="true"></i>Save Book
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-edit-book">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">Edit Book</div>
+            <button
+                class="btn btn-ghost btn-sm"
+                onclick="closeModal('edit-book')"
+            >
+                <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Title</label><input type="text" id="eb-title" />
+                </div>
+                <div class="form-group">
+                    <label>Author</label><input type="text" id="eb-author" />
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label><input type="text" id="eb-isbn" />
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="eb-cat">
+                        <option>Fiction</option>
+                        <option>Non-Fiction</option>
+                        <option>Science</option>
+                        <option>History</option>
+                        <option>Technology</option>
+                        <option>Biography</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label
+                    ><input type="number" id="eb-qty" min="1" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('edit-book')">
+                Cancel
+            </button>
+            <button class="btn btn-primary" onclick="updateBook()">
+                <i class="ti ti-check" aria-hidden="true"></i>Update Book
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-member">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">Register Member</div>
+            <button
+                class="btn btn-ghost btn-sm"
+                onclick="closeModal('add-member')"
+            >
+                <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Full Name</label
+                    ><input type="text" id="m-name" placeholder="Full name" />
+                </div>
+                <div class="form-group full">
+                    <label>Email</label
+                    ><input
+                        type="email"
+                        id="m-email"
+                        placeholder="email@example.com"
+                    />
+                </div>
+                <div class="form-group">
+                    <label>Phone</label
+                    ><input type="tel" id="m-phone" placeholder="+254…" />
+                </div>
+                <div class="form-group">
+                    <label>Address</label
+                    ><input type="text" id="m-address" placeholder="Address" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('add-member')">
+                Cancel
+            </button>
+            <button class="btn btn-primary" onclick="saveMember()">
+                <i class="ti ti-check" aria-hidden="true"></i>Register
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-edit-member">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">Edit Member</div>
+            <button
+                class="btn btn-ghost btn-sm"
+                onclick="closeModal('edit-member')"
+            >
+                <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Full Name</label><input type="text" id="em-name" />
+                </div>
+                <div class="form-group full">
+                    <label>Email</label><input type="email" id="em-email" />
+                </div>
+                <div class="form-group">
+                    <label>Phone</label><input type="tel" id="em-phone" />
+                </div>
+                <div class="form-group">
+                    <label>Address</label><input type="text" id="em-address" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('edit-member')">
+                Cancel
+            </button>
+            <button class="btn btn-primary" onclick="updateMember()">
+                <i class="ti ti-check" aria-hidden="true"></i>Update
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="modal-login" style="background: rgba(15,22,35,0.85);">
+    <div class="modal" style="max-width: 380px; border-top: 4px solid var(--amber);">
+        <div class="modal-header" style="border-bottom: none; padding-bottom: 8px;">
+            <div>
+                <div class="brand-name" style="font-size: 22px; color: var(--text);">Kwani Me Huduu</div>
+                <div style="font-size:12px; color:var(--muted);">Library Management System</div>
+            </div>
+        </div>
+        <div class="modal-body" style="padding-top: 8px;">
+            <div style="margin-bottom: 16px;">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username" value="admin" placeholder="admin">
+                </div>
+                <div class="form-group" style="margin-top:12px;">
+                    <label>Password</label>
+                    <input type="password" id="login-password" value="huduu2025" placeholder="••••••••">
+                </div>
+            </div>
+            <div id="login-error" style="color:var(--red); font-size:13px; min-height:18px;"></div>
+        </div>
+        <div class="modal-footer" style="border-top: none; padding-top: 0;">
+            <button class="btn btn-primary" onclick="performLogin()" style="width: 100%; justify-content: center; padding: 12px;">
+                <i class="ti ti-login" aria-hidden="true"></i> Sign In
+            </button>
+        </div>
+        <div style="text-align:center; padding: 0 24px 20px; font-size:11px; color:var(--muted);">
+            Demo credentials: <strong>admin</strong> / <strong>huduu2025</strong>
+        </div>
+    </div>
+</div>
+
+<!-- Export / Import Modal -->
+<div class="modal-overlay" id="modal-backup">
+    <div class="modal" style="max-width: 420px;">
+        <div class="modal-header">
+            <div class="modal-title">Backup &amp; Restore</div>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal('backup')">
+                <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px;">
+            <div>
+                <div style="font-weight:600; margin-bottom:8px;">Export Data</div>
+                <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+                    Download all books, members and borrowing records as a JSON file.
+                </p>
+                <button class="btn btn-primary" onclick="exportData()" style="width:100%;">
+                    <i class="ti ti-download" aria-hidden="true"></i> Download Backup (JSON)
+                </button>
+            </div>
+            
+            <div style="border-top:1px solid var(--border); padding-top:16px;">
+                <div style="font-weight:600; margin-bottom:8px;">Import Data</div>
+                <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+                    Upload a previous backup. This will <strong>replace</strong> current data.
+                </p>
+                <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+                <button class="btn btn-outline" onclick="document.getElementById('import-file').click()" style="width:100%;">
+                    <i class="ti ti-upload" aria-hidden="true"></i> Choose JSON File to Import
+                </button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('backup')">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="alert" aria-live="polite">
+    <i class="ti ti-check-circle" aria-hidden="true"></i>
+    <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+    let books = [
+        {
+            id: "b1",
+            title: "Things Fall Apart",
+            author: "Chinua Achebe",
+            isbn: "978-0385474542",
+            category: "Fiction",
+            qty: 3,
+            available: 2,
+            addedAt: "2024-01-15",
+        },
+        {
+            id: "b2",
+            title: "Half of a Yellow Sun",
+            author: "Chimamanda Adichie",
+            isbn: "978-1400044207",
+            category: "Fiction",
+            qty: 2,
+            available: 1,
+            addedAt: "2024-02-10",
+        },
+        {
+            id: "b3",
+            title: "The Art of War",
+            author: "Sun Tzu",
+            isbn: "978-1599869773",
+            category: "History",
+            qty: 4,
+            available: 4,
+            addedAt: "2024-01-20",
+        },
+        {
+            id: "b4",
+            title: "Clean Code",
+            author: "Robert C. Martin",
+            isbn: "978-0132350884",
+            category: "Technology",
+            qty: 2,
+            available: 0,
+            addedAt: "2024-03-01",
+        },
+        {
+            id: "b5",
+            title: "Sapiens",
+            author: "Yuval Noah Harari",
+            isbn: "978-0062316097",
+            category: "History",
+            qty: 3,
+            available: 2,
+            addedAt: "2024-01-05",
+        },
+        {
+            id: "b6",
+            title: "A Brief History of Time",
+            author: "Stephen Hawking",
+            isbn: "978-0553380163",
+            category: "Science",
+            qty: 2,
+            available: 2,
+            addedAt: "2024-02-20",
+        },
+        {
+            id: "b7",
+            title: "Educated",
+            author: "Tara Westover",
+            isbn: "978-0399590504",
+            category: "Biography",
+            qty: 2,
+            available: 1,
+            addedAt: "2024-03-10",
+        },
+        {
+            id: "b8",
+            title: "The Pragmatic Programmer",
+            author: "David Thomas",
+            isbn: "978-0135957059",
+            category: "Technology",
+            qty: 1,
+            available: 0,
+            addedAt: "2024-04-01",
+        },
+    ];
+    let members = [
+        {
+            id: "m1",
+            name: "Amara Osei",
+            email: "amara@example.com",
+            phone: "+254 712 345 678",
+            address: "Westlands, Nairobi",
+            joinedAt: "2024-01-10",
+        },
+        {
+            id: "m2",
+            name: "Brian Kamau",
+            email: "brian.k@example.com",
+            phone: "+254 722 456 789",
+            address: "Karen, Nairobi",
+            joinedAt: "2024-01-22",
+        },
+        {
+            id: "m3",
+            name: "Cynthia Wanjiku",
+            email: "cwanjiku@example.com",
+            phone: "+254 733 567 890",
+            address: "Kilimani, Nairobi",
+            joinedAt: "2024-02-05",
+        },
+        {
+            id: "m4",
+            name: "David Mutua",
+            email: "dmutua@example.com",
+            phone: "+254 744 678 901",
+            address: "Parklands, Nairobi",
+            joinedAt: "2024-02-18",
+        },
+        {
+            id: "m5",
+            name: "Esther Njeri",
+            email: "enjeri@example.com",
+            phone: "+254 755 789 012",
+            address: "Lavington, Nairobi",
+            joinedAt: "2024-03-01",
+        },
+    ];
+    let borrowings = [
+        {
+            id: "br1",
+            bookId: "b1",
+            memberId: "m1",
+            borrowDate: "2024-05-01",
+            dueDate: "2024-05-15",
+            returnDate: "2024-05-14",
+            status: "RETURNED",
+        },
+        {
+            id: "br2",
+            bookId: "b2",
+            memberId: "m2",
+            borrowDate: "2024-05-10",
+            dueDate: "2024-05-24",
+            returnDate: null,
+            status: "BORROWED",
+        },
+        {
+            id: "br3",
+            bookId: "b4",
+            memberId: "m3",
+            borrowDate: "2024-04-20",
+            dueDate: "2024-05-04",
+            returnDate: null,
+            status: "OVERDUE",
+        },
+        {
+            id: "br4",
+            bookId: "b7",
+            memberId: "m4",
+            borrowDate: "2024-05-15",
+            dueDate: "2024-05-29",
+            returnDate: null,
+            status: "BORROWED",
+        },
+        {
+            id: "br5",
+            bookId: "b5",
+            memberId: "m5",
+            borrowDate: "2024-05-08",
+            dueDate: "2024-05-22",
+            returnDate: "2024-05-21",
+            status: "RETURNED",
+        },
+        {
+            id: "br6",
+            bookId: "b8",
+            memberId: "m1",
+            borrowDate: "2024-04-25",
+            dueDate: "2024-05-09",
+            returnDate: null,
+            status: "OVERDUE",
+        },
+        {
+            id: "br7",
+            bookId: "b3",
+            memberId: "m2",
+            borrowDate: "2024-05-20",
+            dueDate: "2024-06-03",
+            returnDate: "2024-06-01",
+            status: "RETURNED",
+        },
+    ];
+    let editBookId = null,
+        editMemberId = null;
+    const FINE_PER_DAY = 20;
+
+    // =====================================================
+    // SUPABASE INTEGRATION (using your project credentials)
+    // =====================================================
+    let supabaseClient = null;
+
+    function initSupabaseClient() {
+        const url = localStorage.getItem('supabase_url');
+        const key = localStorage.getItem('supabase_key');
+
+        if (url && key && window.supabase) {
+            try {
+                supabaseClient = window.supabase.createClient(url, key);
+                console.log('%c[Supabase] ✅ Connected to your project', 'color: #3b6d11; font-weight: bold');
+                return true;
+            } catch (e) {
+                console.error('[Supabase] Failed to initialize client:', e);
+                return false;
+            }
+        }
+        console.log('%c[Supabase] Running in localStorage mode (no credentials found)', 'color: #6b7280');
+        return false;
+    }
+
+    // Load all data from Supabase into local arrays (called on startup)
+    async function loadFromSupabase() {
+        if (!supabaseClient) return false;
+
+        try {
+            // Fetch Books (snake_case in DB → camelCase in JS)
+            const { data: booksData, error: booksErr } = await supabaseClient
+                .from('books')
+                .select('*')
+                .order('added_at', { ascending: false });
+
+            if (booksErr) throw booksErr;
+            if (booksData && booksData.length > 0) {
+                books = booksData.map(b => ({
+                    id: b.id,
+                    title: b.title,
+                    author: b.author,
+                    isbn: b.isbn,
+                    category: b.category,
+                    qty: b.qty ?? b.qty,
+                    available: b.available ?? b.available,
+                    addedAt: b.added_at || b.addedAt
+                }));
+                console.log(`[Supabase] Loaded ${books.length} books`);
+            }
+
+            // Fetch Members
+            const { data: membersData, error: membersErr } = await supabaseClient
+                .from('members')
+                .select('*')
+                .order('joined_at', { ascending: false });
+
+            if (membersErr) throw membersErr;
+            if (membersData && membersData.length > 0) {
+                members = membersData.map(m => ({
+                    id: m.id,
+                    name: m.name,
+                    email: m.email,
+                    phone: m.phone,
+                    address: m.address,
+                    joinedAt: m.joined_at || m.joinedAt
+                }));
+                console.log(`[Supabase] Loaded ${members.length} members`);
+            }
+
+            // Fetch Borrowings
+            const { data: borrowingsData, error: borrowingsErr } = await supabaseClient
+                .from('borrowings')
+                .select('*')
+                .order('borrow_date', { ascending: false });
+
+            if (borrowingsErr) throw borrowingsErr;
+            if (borrowingsData && borrowingsData.length > 0) {
+                borrowings = borrowingsData.map(br => ({
+                    id: br.id,
+                    bookId: br.book_id || br.bookId,
+                    memberId: br.member_id || br.memberId,
+                    borrowDate: br.borrow_date || br.borrowDate,
+                    dueDate: br.due_date || br.dueDate,
+                    returnDate: br.return_date || br.returnDate,
+                    status: br.status
+                }));
+                console.log(`[Supabase] Loaded ${borrowings.length} borrowings`);
+            }
+
+            // Cache locally as well
+            saveToStorage();
+            return true;
+        } catch (error) {
+            console.error('[Supabase] Error loading data:', error.message);
+            toast('Could not load from Supabase. Using local data.');
+            return false;
+        }
+    }
+
+    // Sync a single record to Supabase (upsert) - converts camelCase → snake_case
+    async function syncToSupabase(table, record) {
+        if (!supabaseClient || !record) return;
+
+        try {
+            let dbRecord = { ...record };
+
+            if (table === 'books') {
+                dbRecord = {
+                    id: record.id,
+                    title: record.title,
+                    author: record.author,
+                    isbn: record.isbn,
+                    category: record.category,
+                    qty: record.qty,
+                    available: record.available,
+                    added_at: record.addedAt
+                };
+            } else if (table === 'members') {
+                dbRecord = {
+                    id: record.id,
+                    name: record.name,
+                    email: record.email,
+                    phone: record.phone,
+                    address: record.address,
+                    joined_at: record.joinedAt
+                };
+            } else if (table === 'borrowings') {
+                dbRecord = {
+                    id: record.id,
+                    book_id: record.bookId,
+                    member_id: record.memberId,
+                    borrow_date: record.borrowDate,
+                    due_date: record.dueDate,
+                    return_date: record.returnDate,
+                    status: record.status
+                };
+            }
+
+            const { error } = await supabaseClient
+                .from(table)
+                .upsert(dbRecord, { onConflict: 'id' });
+
+            if (error) {
+                console.error(`[Supabase] Error syncing to ${table}:`, error.message);
+            } else {
+                console.log(`[Supabase] Synced record to ${table}`);
+            }
+        } catch (e) {
+            console.error('[Supabase] Sync failed:', e);
+        }
+    }
+
+    // Delete from Supabase
+    async function deleteFromSupabase(table, id) {
+        if (!supabaseClient) return;
+
+        try {
+            const { error } = await supabaseClient
+                .from(table)
+                .delete()
+                .eq('id', id);
+
+            if (error) console.error(`[Supabase] Delete error on ${table}:`, error.message);
+        } catch (e) {
+            console.error('[Supabase] Delete failed:', e);
+        }
+    }
+
+    // --- LocalStorage fallback persistence (always available) ---
+    function loadFromStorage() {
+        try {
+            const savedBooks = localStorage.getItem('lms_books');
+            if (savedBooks) books = JSON.parse(savedBooks);
+
+            const savedMembers = localStorage.getItem('lms_members');
+            if (savedMembers) members = JSON.parse(savedMembers);
+
+            const savedBorrowings = localStorage.getItem('lms_borrowings');
+            if (savedBorrowings) borrowings = JSON.parse(savedBorrowings);
+        } catch (e) {
+            console.warn('Could not load from localStorage', e);
+        }
+    }
+
+    function saveToStorage() {
+        try {
+            localStorage.setItem('lms_books', JSON.stringify(books));
+            localStorage.setItem('lms_members', JSON.stringify(members));
+            localStorage.setItem('lms_borrowings', JSON.stringify(borrowings));
+        } catch (e) {
+            console.warn('Could not save to localStorage', e);
+        }
+    }
+
+    // If no Supabase, seed localStorage on first run
+    if (!localStorage.getItem('lms_books')) {
+        saveToStorage();
+    }
+
+    function uid() {
+        return "id" + Date.now() + Math.random().toString(36).slice(2, 6);
+    }
+    function fmtDate(d) {
+        if (!d) return "—";
+        const dt = new Date(d);
+        return dt.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        });
+    }
+    function today() {
+        return new Date().toISOString().split("T")[0];
+    }
+    function daysOverdue(due) {
+        const d = new Date(due),
+            t = new Date();
+        const diff = Math.floor((t - d) / (1000 * 60 * 60 * 24));
+        return diff > 0 ? diff : 0;
+    }
+    function calcFine(due) {
+        return daysOverdue(due) * FINE_PER_DAY;
+    }
+    function initials(name) {
+        return name
+            .split(" ")
+            .map((w) => w[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+    }
+    function getBook(id) {
+        return books.find((b) => b.id === id);
+    }
+    function getMember(id) {
+        return members.find((m) => m.id === id);
+    }
+    function activeBorrows(memberId) {
+        return borrowings.filter(
+            (b) => b.memberId === memberId && b.status !== "RETURNED",
+        ).length;
+    }
+
+    function toast(msg) {
+        const t = document.getElementById("toast"),
+            s = document.getElementById("toast-msg");
+        s.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function toggleMobileSidebar() {
+        const sidebar = document.querySelector('.sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const isOpen = sidebar.classList.contains('open');
+        
+        if (isOpen) {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('show');
+        } else {
+            sidebar.classList.add('open');
+            backdrop.classList.add('show');
+        }
+    }
+
+    function showExportImportModal() {
+        openModal('backup');
+    }
+
+    function exportData() {
+        const data = {
+            books,
+            members,
+            borrowings,
+            exportedAt: new Date().toISOString(),
+            version: "2.0"
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kwani_huduu_backup_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        closeModal('backup');
+        toast('Backup downloaded successfully.');
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                
+                if (data.books && data.members && data.borrowings) {
+                    if (!confirm('This will replace ALL current data. Continue?')) {
+                        event.target.value = '';
+                        return;
+                    }
+                    
+                    books = data.books;
+                    members = data.members;
+                    borrowings = data.borrowings;
+                    
+                    saveToStorage();
+                    closeModal('backup');
+                    
+                    // Refresh current page
+                    const activePage = document.querySelector('.page.active').id.replace('page-', '');
+                    if (activePage === 'dashboard') renderDashboard();
+                    else if (activePage === 'books') renderBooks();
+                    else if (activePage === 'members') renderMembers();
+                    else if (activePage === 'history') renderHistory();
+                    else if (activePage === 'overdue') renderOverdue();
+                    else if (activePage === 'return') renderReturnList();
+                    
+                    toast('Data imported successfully!');
+                } else {
+                    toast('Invalid backup file.');
+                }
+            } catch (err) {
+                toast('Failed to read backup file.');
+            }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    // ========== SIMPLE ADMIN LOGIN ==========
+    function checkLogin() {
+        const isLoggedIn = localStorage.getItem('lms_logged_in') === 'true';
+        const loginModal = document.getElementById('modal-login');
+        const appContent = document.querySelector('.app');
+        
+        if (!isLoggedIn) {
+            loginModal.classList.add('open');
+            if (appContent) appContent.style.filter = 'blur(4px)';
+        } else {
+            loginModal.classList.remove('open');
+            if (appContent) appContent.style.filter = '';
+            document.getElementById('logout-btn').style.display = 'inline-flex';
+        }
+    }
+
+    function performLogin() {
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+        const errorEl = document.getElementById('login-error');
+
+        // Demo credentials (change these in production)
+        if (username === 'admin' && password === 'huduu2025') {
+            localStorage.setItem('lms_logged_in', 'true');
+            document.getElementById('modal-login').classList.remove('open');
+            const appContent = document.querySelector('.app');
+            if (appContent) appContent.style.filter = '';
+            document.getElementById('logout-btn').style.display = 'inline-flex';
+            errorEl.textContent = '';
+            toast('Welcome back, Admin!');
+        } else {
+            errorEl.textContent = 'Invalid username or password';
+        }
+    }
+
+    function logout() {
+        if (!confirm('Log out of the library system?')) return;
+        localStorage.removeItem('lms_logged_in');
+        location.reload();
+    }
+
+    // Allow Enter key in login form
+    document.addEventListener('DOMContentLoaded', () => {
+        const loginModal = document.getElementById('modal-login');
+        if (loginModal) {
+            loginModal.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performLogin();
+                }
+            });
+        }
+    });
+
+    // Close mobile sidebar when navigating
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+            if (window.innerWidth <= 640) {
+                const sidebar = document.querySelector('.sidebar');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                sidebar.classList.remove('open');
+                backdrop.classList.remove('show');
+            }
+        });
+    });
+
+    function navigate(page) {
+        document
+            .querySelectorAll(".nav-item")
+            .forEach((n) =>
+                n.classList.toggle("active", n.dataset.page === page),
+            );
+        document
+            .querySelectorAll(".page")
+            .forEach((p) =>
+                p.classList.toggle("active", p.id === "page-" + page),
+            );
+        const titles = {
+            dashboard: "Dashboard",
+            books: "Book Catalogue",
+            members: "Members",
+            borrow: "Borrow a Book",
+            return: "Return a Book",
+            history: "Borrowing History",
+            overdue: "Overdue Books",
+        };
+        document.getElementById("topbar-title").textContent =
+            titles[page] || "";
+        if (page === "dashboard") renderDashboard();
+        if (page === "books") renderBooks();
+        if (page === "members") renderMembers();
+        if (page === "borrow") populateBorrowSelects();
+        if (page === "return") renderReturnList();
+        if (page === "history") renderHistory();
+        if (page === "overdue") renderOverdue();
+    }
+
+    document.querySelectorAll(".nav-item").forEach((n) => {
+        n.addEventListener("click", () => navigate(n.dataset.page));
+    });
+
+    function openModal(name) {
+        document.getElementById("modal-" + name).classList.add("open");
+    }
+    function closeModal(name) {
+        document.getElementById("modal-" + name).classList.remove("open");
+    }
+    document.querySelectorAll(".modal-overlay").forEach((o) => {
+        o.addEventListener("click", (e) => {
+            if (e.target === o) o.classList.remove("open");
+        });
+    });
+
+    // DASHBOARD
+    function renderDashboard() {
+        const totalBooks = books.reduce((a, b) => a + b.qty, 0);
+        const totalAvail = books.reduce((a, b) => a + b.available, 0);
+        const borrowed = borrowings.filter(
+            (b) => b.status === "BORROWED",
+        ).length;
+        const overdue = borrowings.filter((b) => b.status === "OVERDUE").length;
+        const statsEl = document.getElementById("dash-stats");
+        statsEl.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Books</div><div class="stat-value">${totalBooks}</div><div class="stat-change"><i class="ti ti-books" style="font-size:12px"></i> ${books.length} titles</div></div>
+    <div class="stat-card"><div class="stat-label">Available</div><div class="stat-value">${totalAvail}</div><div class="stat-change" style="color:var(--green)">Ready to borrow</div></div>
+    <div class="stat-card"><div class="stat-label">Borrowed</div><div class="stat-value">${borrowed}</div><div class="stat-change" style="color:var(--blue)">Active loans</div></div>
+    <div class="stat-card"><div class="stat-label">Overdue</div><div class="stat-value" style="color:var(--red)">${overdue}</div><div class="stat-change" style="color:var(--red)">Needs attention</div></div>
+  `;
+        const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        const vals = [3, 5, 2, 7, 4, 1, 6];
+        const max = Math.max(...vals);
+        document.getElementById("weekly-chart").innerHTML = days
+            .map(
+                (d, i) => `
+    <div class="bar-col">
+      <div class="bar" style="height:${Math.round((vals[i] / max) * 50) + 8}px;opacity:${i === 3 ? 1 : 0.5}"></div>
+      <div class="bar-label">${d}</div>
+    </div>`,
+            )
+            .join("");
+        const now = new Date();
+        const mon = new Date(now);
+        mon.setDate(now.getDate() - now.getDay() + 1);
+        const sun = new Date(mon);
+        sun.setDate(mon.getDate() + 6);
+        document.getElementById("dash-week-range").textContent =
+            `${mon.toLocaleDateString("en-GB", { month: "short", day: "numeric" })} – ${sun.toLocaleDateString("en-GB", { month: "short", day: "numeric" })}`;
+        const recent = borrowings.slice(-4).reverse();
+        document.getElementById("recent-activity").innerHTML = recent
+            .map((br) => {
+                const bk = getBook(br.bookId),
+                    mb = getMember(br.memberId);
+                const isRet = br.status === "RETURNED";
+                return `<div class="activity-item">
+      <div class="activity-icon" style="background:${isRet ? "var(--green-light)" : "var(--blue-light)"}">
+        <i class="ti ti-book-${isRet ? "down" : "up"}load" style="color:${isRet ? "var(--green)" : "var(--blue)"};font-size:16px" aria-hidden="true"></i>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${bk ? bk.title : "—"}</div>
+        <div style="font-size:11px;color:var(--muted)">${mb ? mb.name : "—"} · ${isRet ? "Returned" : "Borrowed"}</div>
+      </div>
+    </div>`;
+            })
+            .join("");
+        const activeBorrow = borrowings.filter((b) => b.status !== "RETURNED");
+        document.getElementById("borrowed-count").textContent =
+            `${activeBorrow.length} active loan${activeBorrow.length !== 1 ? "s" : ""}`;
+        document.getElementById("dash-borrowed").innerHTML =
+            activeBorrow
+                .map((br) => {
+                    const bk = getBook(br.bookId),
+                        mb = getMember(br.memberId);
+                    const isOv = br.status === "OVERDUE";
+                    return `<tr class="${isOv ? "overdue-row" : ""}">
+      <td style="font-weight:500">${bk ? bk.title : "—"}</td>
+      <td>${mb ? mb.name : "—"}</td>
+      <td style="color:var(--muted)">${fmtDate(br.borrowDate)}</td>
+      <td style="color:var(--muted)">${fmtDate(br.dueDate)}</td>
+      <td>${isOv ? '<span class="badge badge-red"><i class="ti ti-alert-circle" style="font-size:11px"></i>Overdue</span>' : '<span class="badge badge-blue">Borrowed</span>'}</td>
+    </tr>`;
+                })
+                .join("") ||
+            '<tr><td colspan="5" class="empty" style="text-align:center;color:var(--muted)">No active borrowings</td></tr>';
+    }
+
+    // BOOKS
+    function renderBooks() {
+        const q = (
+            document.getElementById("book-search").value || ""
+        ).toLowerCase();
+        const cat = document.getElementById("book-filter").value;
+        const filtered = books.filter((b) => {
+            const m =
+                !q ||
+                b.title.toLowerCase().includes(q) ||
+                b.author.toLowerCase().includes(q) ||
+                b.isbn.includes(q);
+            const c = !cat || b.category === cat;
+            return m && c;
+        });
+        document.getElementById("books-tbody").innerHTML =
+            filtered
+                .map(
+                    (b) => `
+    <tr>
+      <td style="font-weight:500">${b.title}</td>
+      <td style="color:var(--muted)">${b.author}</td>
+      <td style="color:var(--muted);font-size:12px">${b.isbn}</td>
+      <td><span class="badge badge-blue">${b.category}</span></td>
+      <td style="text-align:center">${b.qty}</td>
+      <td style="text-align:center"><span class="badge ${b.available > 0 ? "badge-green" : "badge-red"}">${b.available}</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editBook('${b.id}')" title="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteBook('${b.id}')" title="Delete" style="color:var(--red)"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </td>
+    </tr>`,
+                )
+                .join("") ||
+            '<tr><td colspan="7"><div class="empty"><i class="ti ti-books" aria-hidden="true"></i>No books found</div></td></tr>';
+    }
+
+    function saveBook() {
+        const t = document.getElementById("b-title").value.trim();
+        const a = document.getElementById("b-author").value.trim();
+        const i = document.getElementById("b-isbn").value.trim();
+        const cat = document.getElementById("b-cat").value;
+        const q = parseInt(document.getElementById("b-qty").value) || 1;
+        if (!t || !a || !i) {
+            toast("Please fill in all required fields.");
+            return;
+        }
+        const newBook = {
+            id: uid(),
+            title: t,
+            author: a,
+            isbn: i,
+            category: cat,
+            qty: q,
+            available: q,
+            addedAt: today(),
+        };
+        books.push(newBook);
+        saveToStorage();
+        syncToSupabase('books', newBook);           // ← Sync to your Supabase
+        closeModal("add-book");
+        ["b-title", "b-author", "b-isbn"].forEach(
+            (id) => (document.getElementById(id).value = ""),
+        );
+        document.getElementById("b-qty").value = "1";
+        renderBooks();
+        toast("Book added successfully.");
+    }
+
+    function editBook(id) {
+        const b = getBook(id);
+        if (!b) return;
+        editBookId = id;
+        document.getElementById("eb-title").value = b.title;
+        document.getElementById("eb-author").value = b.author;
+        document.getElementById("eb-isbn").value = b.isbn;
+        document.getElementById("eb-cat").value = b.category;
+        document.getElementById("eb-qty").value = b.qty;
+        openModal("edit-book");
+    }
+
+    function updateBook() {
+        const b = getBook(editBookId);
+        if (!b) return;
+        const newQty =
+            parseInt(document.getElementById("eb-qty").value) || b.qty;
+        const diff = newQty - b.qty;
+        b.title = document.getElementById("eb-title").value.trim() || b.title;
+        b.author =
+            document.getElementById("eb-author").value.trim() || b.author;
+        b.isbn = document.getElementById("eb-isbn").value.trim() || b.isbn;
+        b.category = document.getElementById("eb-cat").value;
+        b.qty = newQty;
+        b.available = Math.max(0, b.available + diff);
+        closeModal("edit-book");
+        renderBooks();
+        toast("Book updated.");
+    }
+
+    function deleteBook(id) {
+        if (!confirm("Delete this book?")) return;
+        books = books.filter((b) => b.id !== id);
+        renderBooks();
+        toast("Book deleted.");
+    }
+
+    // MEMBERS
+    function renderMembers() {
+        const q = (
+            document.getElementById("member-search").value || ""
+        ).toLowerCase();
+        const filtered = members.filter(
+            (m) =>
+                !q ||
+                m.name.toLowerCase().includes(q) ||
+                m.email.toLowerCase().includes(q),
+        );
+        document.getElementById("members-tbody").innerHTML =
+            filtered
+                .map(
+                    (m) => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar">${initials(m.name)}</div>
+        <span style="font-weight:500">${m.name}</span>
+      </div></td>
+      <td style="color:var(--muted)">${m.email}</td>
+      <td style="color:var(--muted)">${m.phone || "—"}</td>
+      <td style="color:var(--muted)">${fmtDate(m.joinedAt)}</td>
+      <td style="text-align:center"><span class="badge ${activeBorrows(m.id) > 0 ? "badge-amber" : "badge-green"}">${activeBorrows(m.id)}</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editMember('${m.id}')" title="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteMember('${m.id}')" title="Delete" style="color:var(--red)"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </td>
+    </tr>`,
+                )
+                .join("") ||
+            '<tr><td colspan="6"><div class="empty"><i class="ti ti-users" aria-hidden="true"></i>No members found</div></td></tr>';
+    }
+
+    function saveMember() {
+        const n = document.getElementById("m-name").value.trim();
+        const e = document.getElementById("m-email").value.trim();
+        const p = document.getElementById("m-phone").value.trim();
+        const a = document.getElementById("m-address").value.trim();
+        if (!n || !e) {
+            toast("Name and email are required.");
+            return;
+        }
+        if (members.find((m) => m.email === e)) {
+            toast("Email already registered.");
+            return;
+        }
+        members.push({
+            id: uid(),
+            name: n,
+            email: e,
+            phone: p,
+            address: a,
+            joinedAt: today(),
+        });
+        closeModal("add-member");
+        ["m-name", "m-email", "m-phone", "m-address"].forEach(
+            (id) => (document.getElementById(id).value = ""),
+        );
+        renderMembers();
+        toast("Member registered.");
+    }
+
+    function editMember(id) {
+        const m = getMember(id);
+        if (!m) return;
+        editMemberId = id;
+        document.getElementById("em-name").value = m.name;
+        document.getElementById("em-email").value = m.email;
+        document.getElementById("em-phone").value = m.phone || "";
+        document.getElementById("em-address").value = m.address || "";
+        openModal("edit-member");
+    }
+
+    function updateMember() {
+        const m = getMember(editMemberId);
+        if (!m) return;
+        m.name = document.getElementById("em-name").value.trim() || m.name;
+        m.email = document.getElementById("em-email").value.trim() || m.email;
+        m.phone = document.getElementById("em-phone").value.trim();
+        m.address = document.getElementById("em-address").value.trim();
+        closeModal("edit-member");
+        renderMembers();
+        toast("Member updated.");
+    }
+
+    function deleteMember(id) {
+        if (!confirm("Delete this member?")) return;
+        members = members.filter((m) => m.id !== id);
+        renderMembers();
+        toast("Member deleted.");
+    }
+
+    // BORROW
+    function populateBorrowSelects() {
+        const ms = document.getElementById("borrow-member");
+        const bs = document.getElementById("borrow-book");
+        ms.innerHTML =
+            '<option value="">Choose member…</option>' +
+            members
+                .map((m) => `<option value="${m.id}">${m.name}</option>`)
+                .join("");
+        bs.innerHTML =
+            '<option value="">Choose book…</option>' +
+            books
+                .filter((b) => b.available > 0)
+                .map(
+                    (b) =>
+                        `<option value="${b.id}">${b.title} (${b.available} left)</option>`,
+                )
+                .join("");
+        const d = new Date();
+        d.setDate(d.getDate() + 14);
+        document.getElementById("borrow-due").value = d
+            .toISOString()
+            .split("T")[0];
+        ["borrow-member", "borrow-book"].forEach((id) =>
+            document
+                .getElementById(id)
+                .addEventListener("change", updateBorrowPreview),
+        );
+    }
+
+    function updateBorrowPreview() {
+        const mid = document.getElementById("borrow-member").value;
+        const bid = document.getElementById("borrow-book").value;
+        const m = getMember(mid),
+            b = getBook(bid);
+        const due = document.getElementById("borrow-due").value;
+        if (m && b) {
+            document.getElementById("borrow-preview-content").innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div class="avatar">${initials(m.name)}</div>
+        <div><div style="font-weight:500">${m.name}</div><div style="font-size:12px;color:var(--muted)">${m.email}</div></div>
+      </div>
+      <div style="background:var(--bg);border-radius:8px;padding:12px;font-size:13px">
+        <div style="font-weight:600;margin-bottom:6px">${b.title}</div>
+        <div style="color:var(--muted)">${b.author}</div>
+        <div style="margin-top:10px;display:flex;justify-content:space-between">
+          <span style="color:var(--muted)">Due date</span>
+          <span style="font-weight:500">${fmtDate(due)}</span>
+        </div>
+      </div>`;
+        } else {
+            document.getElementById("borrow-preview-content").innerHTML =
+                '<span style="color:var(--muted)">Select a member and book to see details.</span>';
+        }
+    }
+
+    function issueBorrow() {
+        const mid = document.getElementById("borrow-member").value;
+        const bid = document.getElementById("borrow-book").value;
+        const due = document.getElementById("borrow-due").value;
+        if (!mid || !bid || !due) {
+            toast("Please select member, book, and due date.");
+            return;
+        }
+        const b = getBook(bid);
+        if (!b || b.available < 1) {
+            toast("Book not available.");
+            return;
+        }
+        const newBorrow = {
+            id: uid(),
+            bookId: bid,
+            memberId: mid,
+            borrowDate: today(),
+            dueDate: due,
+            returnDate: null,
+            status: "BORROWED",
+        };
+        borrowings.push(newBorrow);
+        b.available--;
+        saveToStorage();
+        syncToSupabase('borrowings', newBorrow);     // ← Sync to Supabase
+        // Also update the book availability in Supabase
+        syncToSupabase('books', b);
+        toast("Book issued successfully.");
+        populateBorrowSelects();
+        document.getElementById("borrow-preview-content").innerHTML =
+            '<span style="color:var(--muted)">Select a member and book to see details.</span>';
+    }
+
+    // RETURN
+    function renderReturnList() {
+        const q = (
+            document.getElementById("return-search").value || ""
+        ).toLowerCase();
+        const active = borrowings.filter((b) => b.status !== "RETURNED");
+        const filtered = active.filter((br) => {
+            const bk = getBook(br.bookId),
+                mb = getMember(br.memberId);
+            return (
+                !q ||
+                (bk && bk.title.toLowerCase().includes(q)) ||
+                (mb && mb.name.toLowerCase().includes(q))
+            );
+        });
+        updateOverdueStatuses();
+        document.getElementById("return-tbody").innerHTML =
+            filtered
+                .map((br) => {
+                    const bk = getBook(br.bookId),
+                        mb = getMember(br.memberId);
+                    const fine = calcFine(br.dueDate);
+                    const isOv = br.status === "OVERDUE";
+                    return `<tr class="${isOv ? "overdue-row" : ""}">
+      <td style="font-weight:500">${bk ? bk.title : "—"}</td>
+      <td>${mb ? mb.name : "—"}</td>
+      <td style="color:var(--muted)">${fmtDate(br.borrowDate)}</td>
+      <td style="color:${isOv ? "var(--red)" : "var(--muted)"}">${fmtDate(br.dueDate)}</td>
+      <td>${fine > 0 ? `<span style="color:var(--red);font-weight:600">KES ${fine}</span>` : '<span style="color:var(--green)">None</span>'}</td>
+      <td><button class="btn btn-sm btn-primary" onclick="processReturn('${br.id}')"><i class="ti ti-book-download" aria-hidden="true"></i>Return</button></td>
+    </tr>`;
+                })
+                .join("") ||
+            '<tr><td colspan="6"><div class="empty"><i class="ti ti-check" aria-hidden="true"></i>No active borrowings</div></td></tr>';
+    }
+
+    function processReturn(id) {
+        const br = borrowings.find((b) => b.id === id);
+        if (!br) return;
+        br.returnDate = today();
+        br.status = "RETURNED";
+        const bk = getBook(br.bookId);
+        if (bk) bk.available++;
+        saveToStorage();
+        syncToSupabase('borrowings', br);           // ← Sync return to Supabase
+        if (bk) syncToSupabase('books', bk);        // Update availability
+        renderReturnList();
+        toast("Book returned successfully.");
+    }
+
+    // HISTORY
+    function renderHistory() {
+        const q = (
+            document.getElementById("history-search").value || ""
+        ).toLowerCase();
+        const sf = document.getElementById("history-filter").value;
+        updateOverdueStatuses();
+        const filtered = borrowings
+            .filter((br) => {
+                const bk = getBook(br.bookId),
+                    mb = getMember(br.memberId);
+                const m =
+                    !q ||
+                    (bk && bk.title.toLowerCase().includes(q)) ||
+                    (mb && mb.name.toLowerCase().includes(q));
+                const s = !sf || br.status === sf;
+                return m && s;
+            })
+            .slice()
+            .reverse();
+        document.getElementById("history-tbody").innerHTML =
+            filtered
+                .map((br) => {
+                    const bk = getBook(br.bookId),
+                        mb = getMember(br.memberId);
+                    const fine =
+                        br.status !== "RETURNED" ? calcFine(br.dueDate) : 0;
+                    const badges = {
+                        BORROWED:
+                            '<span class="badge badge-blue">Borrowed</span>',
+                        RETURNED:
+                            '<span class="badge badge-green">Returned</span>',
+                        OVERDUE: '<span class="badge badge-red">Overdue</span>',
+                    };
+                    return `<tr>
+      <td style="font-weight:500">${bk ? bk.title : "—"}</td>
+      <td>${mb ? mb.name : "—"}</td>
+      <td style="color:var(--muted)">${fmtDate(br.borrowDate)}</td>
+      <td style="color:var(--muted)">${fmtDate(br.dueDate)}</td>
+      <td style="color:var(--muted)">${fmtDate(br.returnDate)}</td>
+      <td>${fine > 0 ? `<span style="color:var(--red)">KES ${fine}</span>` : "—"}</td>
+      <td>${badges[br.status] || ""}</td>
+    </tr>`;
+                })
+                .join("") ||
+            '<tr><td colspan="7"><div class="empty">No records found</div></td></tr>';
+    }
+
+    // OVERDUE
+    function updateOverdueStatuses() {
+        const t = new Date();
+        borrowings.forEach((br) => {
+            if (br.status === "BORROWED" && new Date(br.dueDate) < t)
+                br.status = "OVERDUE";
+        });
+    }
+
+    function renderOverdue() {
+        updateOverdueStatuses();
+        const overdue = borrowings.filter((b) => b.status === "OVERDUE");
+        const totalFine = overdue.reduce((a, b) => a + calcFine(b.dueDate), 0);
+        const maxDays = overdue.reduce(
+            (a, b) => Math.max(a, daysOverdue(b.dueDate)),
+            0,
+        );
+        document.getElementById("overdue-summary").innerHTML = `
+    <div class="stat-card" style="border-top-color:var(--red)"><div class="stat-label">Overdue Books</div><div class="stat-value" style="color:var(--red)">${overdue.length}</div></div>
+    <div class="stat-card" style="border-top-color:var(--red)"><div class="stat-label">Total Fines</div><div class="stat-value" style="color:var(--red)">KES ${totalFine}</div></div>
+    <div class="stat-card" style="border-top-color:var(--amber)"><div class="stat-label">Longest Overdue</div><div class="stat-value">${maxDays}d</div></div>
+  `;
+        document.getElementById("overdue-tbody").innerHTML =
+            overdue
+                .map((br) => {
+                    const bk = getBook(br.bookId),
+                        mb = getMember(br.memberId);
+                    const days = daysOverdue(br.dueDate);
+                    const fine = calcFine(br.dueDate);
+                    return `<tr class="overdue-row">
+      <td style="font-weight:500">${bk ? bk.title : "—"}</td>
+      <td>${mb ? mb.name : "—"}</td>
+      <td style="color:var(--red)">${fmtDate(br.dueDate)}</td>
+      <td><span class="badge badge-red">${days} day${days !== 1 ? "s" : ""}</span></td>
+      <td style="font-weight:600;color:var(--red)">KES ${fine}</td>
+      <td><button class="btn btn-sm btn-primary" onclick="processReturn('${br.id}');renderOverdue()"><i class="ti ti-book-download" aria-hidden="true"></i>Return</button></td>
+    </tr>`;
+                })
+                .join("") ||
+            '<tr><td colspan="6"><div class="empty"><i class="ti ti-check-circle" aria-hidden="true"></i>No overdue books</div></td></tr>';
+    }
+
+    // INIT
+    document.getElementById("topbar-date").textContent =
+        new Date().toLocaleDateString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    
+    // Initialize Supabase (if credentials are set)
+    const supabaseReady = initSupabaseClient();
+    
+    if (supabaseReady) {
+        // Load fresh data from your Supabase project
+        loadFromSupabase().then(() => {
+            renderDashboard();
+            console.log('%c[Supabase] Data loaded from cloud database', 'color:#185fa5');
+        });
+    } else {
+        // Fallback to localStorage (original behavior)
+        // Note: loadFromStorage / saveToStorage should be defined above
+        if (typeof loadFromStorage === 'function') loadFromStorage();
+        renderDashboard();
+    }
+    
+    checkLogin();           // Show login if not authenticated
+</script>
